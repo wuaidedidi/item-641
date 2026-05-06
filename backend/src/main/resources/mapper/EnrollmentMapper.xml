@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.mapper.EnrollmentMapper">
+    
+    <resultMap id="EnrollmentResultMap" type="com.student.entity.Enrollment">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="score" column="score"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="enrollTime" column="enroll_time"/>
+        <result property="scoreTime" column="score_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="studentName" column="student_name"/>
+        <result property="className" column="class_name"/>
+        <result property="courseCode" column="course_code"/>
+        <result property="courseName" column="course_name"/>
+        <result property="credit" column="credit"/>
+        <result property="teacher" column="teacher"/>
+        <result property="semester" column="semester"/>
+    </resultMap>
+    
+    <select id="findById" resultMap="EnrollmentResultMap">
+        SELECT e.*, 
+               s.student_no, s.name AS student_name,
+               c.course_code, c.course_name, c.credit, c.teacher, c.semester,
+               ci.class_name
+        FROM enrollment e
+        LEFT JOIN student s ON e.student_id = s.id
+        LEFT JOIN course c ON e.course_id = c.id
+        LEFT JOIN class_info ci ON s.class_id = ci.id
+        WHERE e.id = #{id}
+    </select>
+    
+    <select id="findAll" resultMap="EnrollmentResultMap">
+        SELECT e.*, 
+               s.student_no, s.name AS student_name,
+               c.course_code, c.course_name, c.credit, c.teacher, c.semester,
+               ci.class_name
+        FROM enrollment e
+        LEFT JOIN student s ON e.student_id = s.id
+        LEFT JOIN course c ON e.course_id = c.id
+        LEFT JOIN class_info ci ON s.class_id = ci.id
+        <where>
+            <if test="studentId != null">
+                AND e.student_id = #{studentId}
+            </if>
+            <if test="courseId != null">
+                AND e.course_id = #{courseId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.course_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY e.enroll_time DESC
+    </select>
+    
+    <select id="findByStudentId" resultMap="EnrollmentResultMap">
+        SELECT e.*, 
+               s.student_no, s.name AS student_name,
+               c.course_code, c.course_name, c.credit, c.teacher, c.semester,
+               ci.class_name
+        FROM enrollment e
+        LEFT JOIN student s ON e.student_id = s.id
+        LEFT JOIN course c ON e.course_id = c.id
+        LEFT JOIN class_info ci ON s.class_id = ci.id
+        WHERE e.student_id = #{studentId}
+        ORDER BY c.semester DESC, c.course_code
+    </select>
+    
+    <select id="findByCourseId" resultMap="EnrollmentResultMap">
+        SELECT e.*, 
+               s.student_no, s.name AS student_name,
+               c.course_code, c.course_name, c.credit, c.teacher, c.semester,
+               ci.class_name
+        FROM enrollment e
+        LEFT JOIN student s ON e.student_id = s.id
+        LEFT JOIN course c ON e.course_id = c.id
+        LEFT JOIN class_info ci ON s.class_id = ci.id
+        WHERE e.course_id = #{courseId}
+        ORDER BY s.student_no
+    </select>
+    
+    <select id="findByClassId" resultMap="EnrollmentResultMap">
+        SELECT e.*, 
+               s.student_no, s.name AS student_name,
+               c.course_code, c.course_name, c.credit, c.teacher, c.semester,
+               ci.class_name
+        FROM enrollment e
+        LEFT JOIN student s ON e.student_id = s.id
+        LEFT JOIN course c ON e.course_id = c.id
+        LEFT JOIN class_info ci ON s.class_id = ci.id
+        WHERE s.class_id = #{classId}
+        ORDER BY s.student_no, c.semester DESC, c.course_code
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO enrollment (student_id, course_id, score, grade_level, enroll_time)
+        VALUES (#{studentId}, #{courseId}, #{score}, #{gradeLevel}, NOW())
+    </insert>
+    
+    <update id="updateScore">
+        UPDATE enrollment 
+        SET score = #{score}, grade_level = #{gradeLevel}, score_time = NOW()
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM enrollment WHERE id = #{id}
+    </delete>
+    
+    <delete id="deleteByStudentId">
+        DELETE FROM enrollment WHERE student_id = #{studentId}
+    </delete>
+    
+    <select id="countByStudentAndCourse" resultType="int">
+        SELECT COUNT(*) FROM enrollment 
+        WHERE student_id = #{studentId} AND course_id = #{courseId}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+</mapper>

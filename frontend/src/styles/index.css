@@ -1,0 +1,233 @@
+/* 全局样式 */
+:root {
+  --primary-color: #409eff;
+  --primary-dark: #337ecc;
+  --success-color: #67c23a;
+  --warning-color: #e6a23c;
+  --danger-color: #f56c6c;
+  --info-color: #909399;
+  --bg-color: #f5f7fa;
+  --sidebar-bg: #304156;
+  --sidebar-dark: #1f2d3d;
+  --text-primary: #303133;
+  --text-regular: #606266;
+  --text-secondary: #909399;
+  --border-color: #dcdfe6;
+  --shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  --shadow-medium: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background-color: var(--bg-color);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  height: 100%;
+}
+
+/* 滚动条优化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Element Plus 样式覆盖 */
+.el-button {
+  border-radius: var(--radius) !important;
+  font-weight: 500;
+}
+
+.el-input__wrapper {
+  border-radius: var(--radius) !important;
+}
+
+.el-select__wrapper {
+  border-radius: var(--radius) !important;
+  padding-right: 35px !important;
+}
+
+.el-card {
+  border-radius: var(--radius-lg) !important;
+  border: none !important;
+  box-shadow: var(--shadow-light) !important;
+}
+
+.el-dialog {
+  border-radius: var(--radius-lg) !important;
+}
+
+.el-table {
+  border-radius: var(--radius-lg) !important;
+}
+
+.el-message-box {
+  border-radius: var(--radius-lg) !important;
+}
+
+/* 修复输入框自动填充样式 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px white inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* 表格操作按钮居中 */
+.el-table .cell {
+  display: flex;
+  align-items: center;
+}
+
+.el-table .cell.action-cell {
+  justify-content: center;
+}
+
+/* 页面过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* 弹窗滚动条优化 */
+.el-dialog__body {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.el-dialog__body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.el-dialog__body::-webkit-scrollbar-thumb {
+  background: #d4d4d4;
+  border-radius: 3px;
+}
+
+/* 下拉框优化 */
+.el-select-dropdown__wrap {
+  max-height: 300px !important;
+}
+
+.el-select-dropdown__item {
+  padding: 8px 16px !important;
+}
+
+/* 表格hover效果 */
+.el-table--enable-row-hover .el-table__body tr:hover > td {
+  background-color: #f5f7fa !important;
+}
+
+/* ========== 全局打印样式 ========== */
+@media print {
+  /* 隐藏侧边栏 */
+  .sidebar,
+  .layout-container > aside {
+    display: none !important;
+  }
+  
+  /* 隐藏顶部导航 */
+  .header,
+  .layout-container .header {
+    display: none !important;
+  }
+  
+  /* 主内容区铺满 */
+  .layout-container {
+    display: block !important;
+  }
+  
+  .main-container {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  
+  .content {
+    padding: 10px !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  
+  /* 隐藏打印时不需要的元素 */
+  .el-breadcrumb,
+  .collapse-btn {
+    display: none !important;
+  }
+  
+  /* 表格打印优化 - 防止列被截断 */
+  .el-table {
+    overflow: visible !important;
+    width: 100% !important;
+  }
+  
+  .el-table__header-wrapper,
+  .el-table__body-wrapper {
+    overflow: visible !important;
+  }
+  
+  .el-table__body,
+  .el-table__header {
+    width: 100% !important;
+  }
+  
+  /* 表格单元格样式 */
+  .el-table th.el-table__cell,
+  .el-table td.el-table__cell {
+    border: 1px solid #333 !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+  
+  .el-table .cell {
+    overflow: visible !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.3 !important;
+  }
+  
+  /* 页面设置 */
+  body {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  
+  /* A4 横向页面 */
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+}

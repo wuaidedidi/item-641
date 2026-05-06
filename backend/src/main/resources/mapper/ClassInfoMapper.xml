@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.student.mapper.ClassInfoMapper">
+    
+    <resultMap id="ClassInfoResultMap" type="com.student.entity.ClassInfo">
+        <id property="id" column="id"/>
+        <result property="className" column="class_name"/>
+        <result property="major" column="major"/>
+        <result property="grade" column="grade"/>
+        <result property="counselor" column="counselor"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="studentCount" column="student_count"/>
+    </resultMap>
+    
+    <select id="findById" resultMap="ClassInfoResultMap">
+        SELECT c.*, 
+               (SELECT COUNT(*) FROM student WHERE class_id = c.id) AS student_count
+        FROM class_info c 
+        WHERE c.id = #{id}
+    </select>
+    
+    <select id="findAll" resultMap="ClassInfoResultMap">
+        SELECT c.*, 
+               (SELECT COUNT(*) FROM student WHERE class_id = c.id) AS student_count
+        FROM class_info c
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.class_name LIKE CONCAT('%', #{keyword}, '%') 
+                     OR c.major LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.counselor LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="grade != null">
+                AND c.grade = #{grade}
+            </if>
+        </where>
+        ORDER BY c.grade DESC, c.class_name
+    </select>
+    
+    <select id="findAllSimple" resultMap="ClassInfoResultMap">
+        SELECT id, class_name, major, grade FROM class_info ORDER BY grade DESC, class_name
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_info (class_name, major, grade, counselor, description)
+        VALUES (#{className}, #{major}, #{grade}, #{counselor}, #{description})
+    </insert>
+    
+    <update id="updateById">
+        UPDATE class_info
+        <set>
+            <if test="className != null and className != ''">class_name = #{className},</if>
+            <if test="major != null">major = #{major},</if>
+            <if test="grade != null">grade = #{grade},</if>
+            <if test="counselor != null">counselor = #{counselor},</if>
+            <if test="description != null">description = #{description},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM class_info WHERE id = #{id}
+    </delete>
+    
+    <select id="countByName" resultType="int">
+        SELECT COUNT(*) FROM class_info 
+        WHERE class_name = #{className}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+    
+    <select id="countStudents" resultType="int">
+        SELECT COUNT(*) FROM student WHERE class_id = #{classId}
+    </select>
+</mapper>
